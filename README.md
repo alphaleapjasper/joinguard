@@ -31,6 +31,15 @@ Checks are static: joinguard parses the SQL with [sqlglot](https://github.com/to
 
 ## Install
 
+### Any agent, with the skills CLI
+
+```bash
+npx skills add alphaleapjasper/joinguard
+python3 -m pip install sqlglot pyyaml
+```
+
+This works for Codex, Claude Code, Cursor and the other agents the [skills CLI](https://github.com/vercel-labs/skills) supports.
+
 ### Codex
 
 Copy the skill into your skills folder and install its two dependencies:
