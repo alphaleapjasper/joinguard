@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Help coding agents answer data questions they can defend: a data map, a SQL checker and a read-only runner."
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "Jasper" }]
 keywords = ["sql", "agents", "codex", "claude-code", "agent-skills", "text-to-sql", "semantic-layer", "analytics"]
 classifiers = [
