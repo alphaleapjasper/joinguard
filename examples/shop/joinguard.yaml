@@ -1,0 +1,118 @@
+# joinguard data map
+#
+# Your coding agent reads this before it writes SQL, and `jg check` holds every
+# query to it. Edit it like code: review it, commit it, keep it true.
+#
+#   tables         what each table holds. `always_filter` is a condition every
+#                  query on the table must keep, like "orders.deleted_at IS NULL".
+#   relationships  how tables join. `many` is the side with many rows per key.
+#                  Joins marked `source: inferred` were guessed from column names:
+#                  confirm or delete them.
+#   glossary       what your business words mean. For a metric, `measure` is the
+#                  column it adds up and `requires` lists the filters it needs.
+#
+# Docs: https://github.com/alphaleapjasper/joinguard/blob/main/skills/joinguard/references/map-format.md
+
+version: 1
+database: sqlite:///shop.db
+dialect: sqlite
+tables:
+  customers:
+    description: One row per customer account. Internal QA accounts have is_test = 1.
+    primary_key: [id]
+    columns:
+      id: {type: INTEGER}
+      name: {type: TEXT}
+      email: {type: TEXT}
+      country: {type: TEXT, values: [AU, DE, GB, ID, JP, MY, SG, US]}
+      is_test: {type: INTEGER, description: '1 for internal QA accounts, 0 for real customers'}
+      created_at: {type: TEXT}
+  order_items:
+    description: One row per product line in an order. Many rows per order.
+    primary_key: [id]
+    columns:
+      id: {type: INTEGER}
+      order_id: {type: INTEGER}
+      product_id: {type: INTEGER}
+      quantity: {type: INTEGER}
+      unit_price_cents: {type: INTEGER}
+  orders:
+    description: One row per checkout. total_cents is the order total in US cents.
+    primary_key: [id]
+    columns:
+      id: {type: INTEGER}
+      customer_id: {type: INTEGER}
+      created_at: {type: TEXT, description: 'UTC timestamp, text, YYYY-MM-DD HH:MM:SS'}
+      status:
+        type: TEXT
+        values:
+        - cancelled
+        - paid
+        - pending
+        - refunded
+        description: paid orders count as sales; pending, cancelled and refunded do not
+      total_cents: {type: INTEGER}
+  products:
+    description: The catalogue. price_cents is the current list price.
+    primary_key: [id]
+    columns:
+      id: {type: INTEGER}
+      name: {type: TEXT}
+      category: {type: TEXT, values: [Brewing, Coffee, Gifts, Mugs, Tea]}
+      price_cents: {type: INTEGER}
+  refunds:
+    description: Money returned to a customer. An order can have more than one refund.
+    primary_key: [id]
+    columns:
+      id: {type: INTEGER}
+      order_id: {type: INTEGER}
+      amount_cents: {type: INTEGER}
+      created_at: {type: TEXT}
+relationships:
+- many: order_items.product_id
+  one: products.id
+  source: foreign_key
+- many: order_items.order_id
+  one: orders.id
+  source: foreign_key
+- many: orders.customer_id
+  one: customers.id
+  source: foreign_key
+- many: refunds.order_id
+  one: orders.id
+  source: foreign_key
+glossary:
+  revenue:
+    definition: Sales from paid orders placed by real customers, before refunds, in US dollars.
+    measure: orders.total_cents
+    sql: SUM(orders.total_cents) / 100.0
+    requires:
+    - orders.status = 'paid'
+    - customers.is_test = 0
+    synonyms:
+    - sales
+    - gross revenue
+  net revenue:
+    definition: Revenue minus refunds on those same orders, in US dollars.
+    sql: (SUM(orders.total_cents) - COALESCE(SUM(refunds.amount_cents), 0)) / 100.0
+    requires:
+    - orders.status = 'paid'
+    - customers.is_test = 0
+    notes: Sum refunds per order in a subquery before joining, or orders are counted once per refund.
+  items sold:
+    definition: Units in paid orders placed by real customers.
+    measure: order_items.quantity
+    sql: SUM(order_items.quantity)
+    requires:
+    - orders.status = 'paid'
+    - customers.is_test = 0
+    synonyms:
+    - units
+  active customer:
+    definition: A real customer with at least one paid order in the period asked about.
+    requires:
+    - orders.status = 'paid'
+    - customers.is_test = 0
+    synonyms:
+    - active customers
+    - active users

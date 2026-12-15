@@ -1,0 +1,14 @@
+name: Idea or new database
+description: A check, a dialect, or a workflow you want
+labels: [idea]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should joinguard do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What goes wrong today without it?

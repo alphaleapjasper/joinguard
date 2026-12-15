@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""Run joinguard from inside the skill folder, no install needed (needs sqlglot and pyyaml)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from joinguard.cli import main
+except ImportError as e:  # pragma: no cover
+    missing = getattr(e, "name", "") or str(e)
+    sys.exit(f"joinguard needs Python packages that are missing ({missing}). "
+             "Install them with: python3 -m pip install sqlglot pyyaml")
+sys.exit(main())

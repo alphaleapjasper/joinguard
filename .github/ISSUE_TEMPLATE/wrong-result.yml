@@ -1,0 +1,30 @@
+name: joinguard missed a mistake or flagged a correct query
+description: A query where the check got it wrong
+labels: [checker]
+body:
+  - type: textarea
+    id: sql
+    attributes:
+      label: The query
+      render: sql
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What jg check said
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+  - type: textarea
+    id: map
+    attributes:
+      label: The relevant part of joinguard.yaml (remove anything private)
+      render: yaml
+  - type: input
+    id: db
+    attributes:
+      label: Database
+      placeholder: SQLite / DuckDB / PostgreSQL 16 ...

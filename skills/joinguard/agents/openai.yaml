@@ -1,0 +1,6 @@
+interface:
+  display_name: joinguard
+  short_description: Data answers you can defend. Checks SQL for double counting, missing filters and made-up columns before it runs.
+  default_prompt: "Using joinguard, answer: "
+policy:
+  allow_implicit_invocation: true

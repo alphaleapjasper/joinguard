@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "joinguard"
+version = "0.1.0"
+description = "Help coding agents answer data questions they can defend: a data map, a SQL checker and a read-only runner."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "Jasper" }]
+keywords = ["sql", "agents", "codex", "claude-code", "agent-skills", "text-to-sql", "semantic-layer", "analytics"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Intended Audience :: Developers",
+]
+dependencies = ["sqlglot>=26", "pyyaml>=6"]
+
+[project.optional-dependencies]
+duckdb = ["duckdb>=1.0"]
+postgres = ["psycopg[binary]>=3.1"]
+dev = ["pytest>=8", "duckdb>=1.0"]
+
+[project.scripts]
+jg = "joinguard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/alphaleapjasper/joinguard"
+Issues = "https://github.com/alphaleapjasper/joinguard/issues"
+
+[tool.setuptools]
+package-dir = { "" = "skills/joinguard/scripts" }
+packages = ["joinguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
